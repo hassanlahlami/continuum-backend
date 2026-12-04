@@ -48,7 +48,7 @@ public class JdbcCcmExceptionDirectory implements CcmExceptionDirectory {
             """;
 
     private static final String SELECT = """
-            SELECT ce.id, ce.org_unit_id, ou.code AS unit_code, ou.label->>'fr' AS unit_label, ce.reference,
+            SELECT ce.version, ce.id, ce.org_unit_id, ou.code AS unit_code, ou.label->>'fr' AS unit_label, ce.reference,
                    ce.control_code, ce.title, ce.status_code, ce.status_label, ce.criticality_code,
                    ce.criticality_label, ce.detected_at, ce.assignee_user_id, ce.dismissal_justification,
                    ce.finding_id, ce.run_id, ce.mission_id, ce.source_record::text AS source_record
@@ -72,7 +72,8 @@ public class JdbcCcmExceptionDirectory implements CcmExceptionDirectory {
             rs.getObject("finding_id", UUID.class),
             rs.getObject("run_id", UUID.class),
             rs.getObject("mission_id", UUID.class),
-            rs.getString("source_record"));
+            rs.getString("source_record"),
+            rs.getInt("version"));
 
     private final NamedParameterJdbcTemplate jdbc;
 

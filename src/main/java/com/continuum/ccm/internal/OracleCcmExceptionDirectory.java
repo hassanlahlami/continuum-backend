@@ -49,7 +49,7 @@ public class OracleCcmExceptionDirectory implements CcmExceptionDirectory {
             """;
 
     private static final String SELECT = """
-            SELECT ce.id, ce.org_unit_id, ou.code AS unit_code, JSON_VALUE(ou.label, '$.fr') AS unit_label,
+            SELECT ce.version, ce.id, ce.org_unit_id, ou.code AS unit_code, JSON_VALUE(ou.label, '$.fr') AS unit_label,
                    ce.reference, ce.control_code, ce.title, ce.status_code, ce.status_label,
                    ce.criticality_code, ce.criticality_label, ce.detected_at, ce.assignee_user_id,
                    ce.dismissal_justification, ce.finding_id, ce.run_id, ce.mission_id, ce.source_record
@@ -73,7 +73,8 @@ public class OracleCcmExceptionDirectory implements CcmExceptionDirectory {
             uuid(rs.getBytes("finding_id")),
             uuid(rs.getBytes("run_id")),
             uuid(rs.getBytes("mission_id")),
-            rs.getString("source_record"));
+            rs.getString("source_record"),
+            rs.getInt("version"));
 
     private final NamedParameterJdbcTemplate jdbc;
 

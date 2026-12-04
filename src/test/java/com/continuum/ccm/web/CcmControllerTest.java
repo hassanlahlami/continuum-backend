@@ -143,6 +143,24 @@ class CcmControllerTest {
     }
 
     @Test
+    void exposedVersionLetsTheClientActAndIsRefusedWhenStale() {
+        authenticateAs(AUDITOR);
+        Integer read = controller.getCcmException(EXC_NEW).getBody().getVersion();
+        assertThat(read).isZero();
+        assertThat(controller.listCcmExceptions(1, 50, null, null, null, null, null, null, null).getBody().getItems())
+                .allSatisfy(item -> assertThat(item.getVersion()).isNotNull());
+
+        CcmException retained = controller
+                .performCcmExceptionAction(EXC_NEW, "retain", new ActionRequest().version(read)).getBody();
+        assertThat(retained.getVersion()).isEqualTo(1);
+
+        assertThatThrownBy(() -> controller.performCcmExceptionAction(EXC_NEW, "assign",
+                new ActionRequest().version(read).putPayloadItem("assigneeUserId", AUDITOR.toString())))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+    }
+
+    @Test
     void dismissWithoutJustificationIsUnprocessable() {
         authenticateAs(AUDITOR);
         assertThatThrownBy(() -> controller.performCcmExceptionAction(EXC_NEW, "dismiss", new ActionRequest().version(0)))

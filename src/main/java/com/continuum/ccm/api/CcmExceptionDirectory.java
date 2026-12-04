@@ -34,7 +34,8 @@ public interface CcmExceptionDirectory {
             UUID findingId,
             UUID runId,
             UUID missionId,
-            String sourceRecordJson) {
+            String sourceRecordJson,
+            int version) {
     }
 
     /** Page de résultats + total (pour la pagination du contrat). */

@@ -665,7 +665,12 @@ components:
         - controlCode
         - status
         - detectedAt
+        - version
       properties:
+        version:
+          type: integer
+          minimum: 0
+          description: Verrou optimiste, à renvoyer dans les actions (ActionRequest.version).
         id:
           $ref: '#/components/schemas/Id'
         controlId:
