@@ -162,6 +162,7 @@ public class CcmController implements CcmExceptionsApi {
     private static CcmException toModel(CcmExceptionView v, List<String> actions) {
         CcmException model = new CcmException()
                 .id(v.id())
+                .version(v.version())
                 .controlCode(v.controlCode())
                 .summary(v.title())
                 .status(new Ref(v.statusCode(), v.statusLabel()))
@@ -178,9 +179,10 @@ public class CcmController implements CcmExceptionsApi {
     private CcmException toModel(UUID tenant, UUID user, CcmExceptionDirectory.Row r) {
         CcmExceptionView view = new CcmExceptionView(r.id(), tenant, r.orgUnitId(), r.reference(), r.controlCode(),
                 r.title(), r.statusCode(), r.statusLabel(), r.criticalityCode(), r.assigneeUserId(),
-                r.dismissalJustification(), r.findingId(), 0);
+                r.dismissalJustification(), r.findingId(), r.version());
         CcmException model = new CcmException()
                 .id(r.id())
+                .version(r.version())
                 .controlCode(r.controlCode())
                 .summary(r.title())
                 .status(new Ref(r.statusCode(), r.statusLabel()))
