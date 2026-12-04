@@ -109,6 +109,7 @@ public class MissionsController implements MissionsApi {
                 new Ref(v.statusCode(), v.statusLabel()),
                 new Ref(v.phaseCode(), v.phaseLabel()),
                 new AuditMeta(v.createdAt(), v.version()))
+                .findingsCount(v.findingsCount())
                 .progressPercent(v.progressPercent())
                 .plannedStart(v.plannedStart())
                 .plannedEnd(v.plannedEnd());

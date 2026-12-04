@@ -46,6 +46,7 @@ class MissionsControllerTest {
 
     private static DataSource dataSource;
     private static MissionsController controller;
+    private static JdbcTemplate db;
 
     @BeforeAll
     static void applyAndSeed() {
@@ -68,7 +69,9 @@ class MissionsControllerTest {
         run(new FileSystemResource(pg.resolve("R__feature_catalog.sql")));
         run(new FileSystemResource(pg.resolve("V202609301000__entity_iam_structure.sql")));
         run(new FileSystemResource(pg.resolve("V202610091200__entity_mission.sql")));
+        run(new FileSystemResource(pg.resolve("V202610091300__entity_finding.sql")));
         run(new ClassPathResource("mission-read-seed.sql"));
+        db = jdbc;
 
         controller = new MissionsController(new JdbcMissionDirectory(dataSource), null);
     }
@@ -92,6 +95,34 @@ class MissionsControllerTest {
     @AfterEach
     void clear() {
         SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void findingsCountOnlyCountsFindingsTheUserMayRead() {
+        authenticateAs(USER);
+        String insert = "INSERT INTO finding(id, tenant_id, mission_id, org_unit_id, reference, title, status_code,"
+                + " status_label, criticality_code, criticality_label, source) VALUES (gen_random_uuid(), ?, ?, CAST(? AS uuid),"
+                + " ?, 'Constat', 'OUVERT', 'Ouvert', 'HIGH', 'Élevée', 'MANUAL')";
+        String ig = "b0000000-0000-0000-0000-000000000002";
+        db.update(insert, TENANT, MISSION_IG, ig, "F-1");
+        db.update(insert, TENANT, MISSION_IG, ig, "F-2");
+        db.update(insert, TENANT, MISSION_IG, "b0000000-0000-0000-0000-000000000009", "F-OUT-OF-SCOPE");
+
+        // mission.read alone gives no right to learn how many findings there are
+        assertThat(controller.getMission(MISSION_IG).getBody().getFindingsCount()).isZero();
+
+        db.update("INSERT INTO platform.tenant_module(tenant_id, module, enabled) VALUES (?, 'FINDING', true)", TENANT);
+        db.update("INSERT INTO role_feature(role_id, feature_code) VALUES"
+                + " ('c0000000-0000-0000-0000-000000000001', 'finding.read')");
+        try {
+            assertThat(controller.getMission(MISSION_IG).getBody().getFindingsCount()).isEqualTo(2);
+            assertThat(controller.listMissions(0, 25, null, null, null, null, null, null, null, null, false)
+                    .getBody().getItems()).extracting(Mission::getFindingsCount).containsExactly(2);
+        } finally {
+            db.update("DELETE FROM role_feature WHERE feature_code = 'finding.read'");
+            db.update("DELETE FROM platform.tenant_module WHERE module = 'FINDING'");
+            db.update("DELETE FROM finding");
+        }
     }
 
     @Test
