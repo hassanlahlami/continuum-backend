@@ -27,8 +27,9 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 class OraclePopulationControlMonitoringTest {
 
     private static final UUID TENANT = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    private static final LocalDate FROM = LocalDate.of(2026, 1, 1);
-    private static final LocalDate TO = LocalDate.of(2026, 12, 31);
+    /** Fenêtre glissante : le jeu CBS est daté relativement au jour du test. */
+    private static final LocalDate TO = LocalDate.now();
+    private static final LocalDate FROM = TO.minusDays(90);
 
     private static DriverManagerDataSource dataSource;
     private static JdbcTemplate jt;
