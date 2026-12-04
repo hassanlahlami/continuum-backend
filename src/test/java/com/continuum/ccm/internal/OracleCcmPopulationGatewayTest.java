@@ -30,8 +30,9 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 @EnabledIfSystemProperty(named = "it.oracle.url", matches = "jdbc:oracle:.+")
 class OracleCcmPopulationGatewayTest {
 
-    private static final LocalDate FROM = LocalDate.of(2026, 1, 1);
-    private static final LocalDate TO = LocalDate.of(2026, 12, 31);
+    /** Fenêtre glissante : le jeu CBS est daté relativement au jour du test. */
+    private static final LocalDate TO = LocalDate.now();
+    private static final LocalDate FROM = TO.minusDays(90);
 
     private static DriverManagerDataSource dataSource;
     private static CcmPopulationGateway gateway;
