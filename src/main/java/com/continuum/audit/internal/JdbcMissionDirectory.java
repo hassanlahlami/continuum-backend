@@ -41,11 +41,18 @@ public class JdbcMissionDirectory implements MissionDirectory {
             )
             """;
 
+    /** Constats de la mission que l'utilisateur peut lire ({@code finding.read}) : jamais un total hors périmètre. */
+    private static final String FINDINGS_COUNT = "(SELECT count(*) FROM finding fd LEFT JOIN org_unit fu ON fu.id = fd.org_unit_id"
+            + " WHERE fd.tenant_id = :tenant AND fd.mission_id = m.id AND " + JdbcFindingDirectory.VISIBLE + ") AS findings_count";
+
+
     private static final String SELECT = """
             SELECT m.id, m.reference, m.title, m.mission_type_code, m.mission_type_label,
                    m.status_code, m.status_label, m.phase_code, m.phase_label, m.progress_percent,
                    m.planned_start, m.planned_end, m.org_unit_id,
-                   mu.code AS unit_code, mu.label ->> 'fr' AS unit_label, m.created_at, m.version
+                   mu.code AS unit_code, mu.label ->> 'fr' AS unit_label, m.created_at, m.version,
+                   """ + FINDINGS_COUNT + """
+
             FROM mission m
             LEFT JOIN org_unit mu ON mu.id = m.org_unit_id
             WHERE m.tenant_id = :tenant
@@ -67,7 +74,9 @@ public class JdbcMissionDirectory implements MissionDirectory {
             SELECT m.id, m.reference, m.title, m.mission_type_code, m.mission_type_label,
                    m.status_code, m.status_label, m.phase_code, m.phase_label, m.progress_percent,
                    m.planned_start, m.planned_end, m.org_unit_id,
-                   mu.code AS unit_code, mu.label ->> 'fr' AS unit_label, m.created_at, m.version
+                   mu.code AS unit_code, mu.label ->> 'fr' AS unit_label, m.created_at, m.version,
+                   """ + FINDINGS_COUNT + """
+
             FROM mission m
             LEFT JOIN org_unit mu ON mu.id = m.org_unit_id
             WHERE m.tenant_id = :tenant AND m.id = :mission
@@ -90,7 +99,8 @@ public class JdbcMissionDirectory implements MissionDirectory {
             rs.getString("unit_code"),
             rs.getString("unit_label"),
             rs.getObject("created_at", OffsetDateTime.class),
-            rs.getInt("version"));
+            rs.getInt("version"),
+            rs.getInt("findings_count"));
 
     private final NamedParameterJdbcTemplate jdbc;
 

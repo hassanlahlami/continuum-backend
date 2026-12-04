@@ -319,7 +319,7 @@ public class JdbcMissionPlanningService implements MissionPlanningService {
                         rs.getObject("progress_percent", Integer.class),
                         rs.getObject("planned_start", LocalDate.class), rs.getObject("planned_end", LocalDate.class),
                         uuid(rs, "org_unit_id"), rs.getString("unit_code"), rs.getString("unit_label"),
-                        rs.getObject("created_at", OffsetDateTime.class), rs.getInt("version")),
+                        rs.getObject("created_at", OffsetDateTime.class), rs.getInt("version"), 0),
                 id(missionId)).get(0);
         return new CreatedMission(view, c.scope(), entities);
     }

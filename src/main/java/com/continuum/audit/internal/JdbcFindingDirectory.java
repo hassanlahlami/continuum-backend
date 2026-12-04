@@ -19,7 +19,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
  */
 public class JdbcFindingDirectory implements FindingDirectory {
 
-    private static final String VISIBLE = """
+    static final String VISIBLE = """
             EXISTS (
               SELECT 1 FROM assignment a
               JOIN position p        ON p.id = a.position_id AND p.active

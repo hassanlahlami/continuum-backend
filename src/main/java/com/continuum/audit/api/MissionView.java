@@ -25,5 +25,6 @@ public record MissionView(
         String unitCode,
         String unitLabel,
         OffsetDateTime createdAt,
-        int version) {
+        int version,
+        int findingsCount) {
 }

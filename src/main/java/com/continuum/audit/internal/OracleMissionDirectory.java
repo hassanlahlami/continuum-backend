@@ -44,6 +44,11 @@ public class OracleMissionDirectory implements MissionDirectory {
             )
             """;
 
+    /** Constats de la mission que l'utilisateur peut lire ({@code finding.read}) : jamais un total hors périmètre. */
+    private static final String FINDINGS_COUNT = "(SELECT count(*) FROM finding fd LEFT JOIN org_unit fu ON fu.id = fd.org_unit_id"
+            + " WHERE fd.tenant_id = :tenant AND fd.mission_id = m.id AND " + OracleFindingDirectory.VISIBLE + ") AS findings_count";
+
+
     private static final String COLUMNS = """
             m.id, m.reference, m.title, m.mission_type_code, m.mission_type_label,
             m.status_code, m.status_label, m.phase_code, m.phase_label, m.progress_percent,
@@ -51,7 +56,7 @@ public class OracleMissionDirectory implements MissionDirectory {
             mu.code AS unit_code, JSON_VALUE(mu.label, '$.fr') AS unit_label, m.created_at, m.version
             """;
 
-    private static final String SELECT = "SELECT " + COLUMNS + """
+    private static final String SELECT = "SELECT " + COLUMNS + ", " + FINDINGS_COUNT + "\n" + """
             FROM mission m
             LEFT JOIN org_unit mu ON mu.id = m.org_unit_id
             WHERE m.tenant_id = :tenant
@@ -69,7 +74,7 @@ public class OracleMissionDirectory implements MissionDirectory {
               AND (:q IS NULL OR LOWER(m.reference) LIKE LOWER(:q) OR LOWER(m.title) LIKE LOWER(:q))
               AND """ + " " + VISIBLE;
 
-    private static final String BY_ID = "SELECT " + COLUMNS + """
+    private static final String BY_ID = "SELECT " + COLUMNS + ", " + FINDINGS_COUNT + "\n" + """
             FROM mission m
             LEFT JOIN org_unit mu ON mu.id = m.org_unit_id
             WHERE m.tenant_id = :tenant AND m.id = :mission
@@ -92,7 +97,8 @@ public class OracleMissionDirectory implements MissionDirectory {
             rs.getString("unit_code"),
             rs.getString("unit_label"),
             rs.getObject("created_at", OffsetDateTime.class),
-            rs.getInt("version"));
+            rs.getInt("version"),
+            rs.getInt("findings_count"));
 
     private final NamedParameterJdbcTemplate jdbc;
 
